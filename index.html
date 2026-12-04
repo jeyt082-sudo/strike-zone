@@ -429,7 +429,7 @@ body.tv #gm{width:min(380px,50vw)}
 </style>
 </head><body>
 <div id="pre" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background-color:#0a2748;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:26px 26px;display:flex;align-items:center;justify-content:center;overflow:hidden">
-<div style="position:absolute;bottom:8px;left:10px;color:#7fb4d8;font-size:12px;font-family:system-ui,Arial,sans-serif;direction:ltr">v15</div><svg id="preS" viewBox="-200 -200 400 400" style="position:absolute;width:min(98vw,98vh);height:min(98vw,98vh)"></svg>
+<div style="position:absolute;bottom:8px;left:10px;color:#7fb4d8;font-size:12px;font-family:system-ui,Arial,sans-serif;direction:ltr" id="preV">v81</div><script>try{document.getElementById("preV").textContent="v"+document.querySelector('meta[name="sz-ver"]').content}catch(e){}</script><svg id="preS" viewBox="-200 -200 400 400" style="position:absolute;width:min(98vw,98vh);height:min(98vw,98vh)"></svg>
 <div style="position:relative;text-align:center;direction:ltr"><div id="preN" style="font-size:min(24vw,24vh);font-weight:200;line-height:1;color:#3fe6ff;font-family:system-ui,Arial,sans-serif;text-shadow:0 0 18px #3fe6ff66">0</div>
 <div style="width:min(44vw,70vh);height:10px;border:2px solid #4aa3d8;margin:8px auto 0"><div id="preB" style="height:100%;width:0;background:#3fa8e8"></div></div>
 <div style="color:#bfe9ff;font-size:14px;margin-top:6px;font-family:system-ui,Arial,sans-serif">Loading</div><div id="preMsg" style="display:none;color:#ffd7d7;font-size:15px;margin:12px auto 0;max-width:80vw"></div><button id="preRetry" style="display:none;margin-top:10px;font-size:16px;font-weight:700;padding:8px 22px;border:0;border-radius:8px;background:#ffb300;color:#000;cursor:pointer">تلاش دوباره</button></div></div>
@@ -790,7 +790,7 @@ const draw=()=>{rows.replaceChildren();for(const [k,nm] of GPA){const n=GPC.map[
 draw();
 const rs=mk('↺ بازگشت به پیش‌فرض',()=>{GPC=JSON.parse(JSON.stringify(GPD));gpcSave();$('gm5').onclick()});rs.style.background='#552';
 b.append(st,tg,lab('حساسیت دسته'),sl(.3,2.5,GPC.sens,v=>GPC.sens=v),lab('منطقه‌ی مرده‌ی جویستیک (Deadzone)'),sl(.05,.5,GPC.dz,v=>GPC.dz=v),iv,lab('🎛 تعیین دکمه‌ها (برای تغییر، روی کار بزن)'),rows,rs)};
-const SZV=81;let szNew=0;
+const SZV=+(document.querySelector('meta[name="sz-ver"]')||{}).content||0;let szNew=0;
 function szCheck(){fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/name="sz-ver" content="(\d+)"/.exec(t);const v=m?+m[1]:0;szNew=v;const on=v>SZV;const bt=$('gm6');if(bt)bt.style.display=on?'block':'none';const g=$('gear');if(g)g.classList.toggle('upd',on)}).catch(()=>{})}
 setTimeout(szCheck,4000);setInterval(szCheck,300000);
 $('gm6').onclick=function(){const b=this;b.textContent='⏳ در حال دانلود آخرین نسخه…';
