@@ -98,7 +98,13 @@ function drawHead(x,s,glow){const a=s.art,G=hx(a.gl),B=hx(s.b),C=hx(s.c),cx=96,s
  const P=(col,fn)=>{if(glow&&col!==G)return;x.fillStyle=col;x.strokeStyle=col;fn()};
  const R=(px,py,w,h)=>x.fillRect(px,py,w,h),E=(px,py,rx,ry)=>{x.beginPath();x.ellipse(px,py,rx,ry,0,0,7);x.fill()};
  const eyes=(col,y,rx,ry)=>P(col,()=>{E(cx-11,y,rx,ry);E(cx+11,y,rx,ry)});
- const face=()=>{P(skin,()=>R(0,0,128,128));P(C,()=>R(0,0,128,40));eyes('#ffffff',60,5,3.5);eyes('#2a1a10',60,2.4,2.6);P('#8a4a3a',()=>R(cx-7,81,14,2.5));P('#3a2414',()=>{R(cx-17,50,12,2.5);R(cx+5,50,12,2.5)})};
+ const face=()=>{P(skin,()=>R(0,0,128,128));
+  if(!glow){const soft=(px,py,r,col)=>{const q=x.createRadialGradient(px,py,0,px,py,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(224,184,144,0)');x.fillStyle=q;x.fillRect(px-r,py-r,r*2,r*2)};
+   for(const e of [-1,1]){soft(cx+e*13,60,11,'rgba(120,70,50,.45)');soft(cx+e*17,75,12,'rgba(200,100,80,.3)')}soft(cx,68,7,'rgba(255,226,196,.8)');soft(cx,98,20,'rgba(70,45,35,.35)')}
+  P(C,()=>R(0,0,128,40));eyes('#f7f3ee',60,5,3.3);eyes('#5a3a20',60,2.7,2.9);eyes('#120804',60,1.3,1.4);P('#ffffff',()=>{E(cx-10,58.8,.8,.8);E(cx+12,58.8,.8,.8)});
+  P('#4a2e20',()=>{x.lineWidth=1;for(const e of [-1,1]){x.beginPath();x.ellipse(cx+e*11,60,5.4,3.7,0,Math.PI,Math.PI*2);x.stroke();x.lineWidth=2.6;x.beginPath();x.moveTo(cx+e*4,51);x.quadraticCurveTo(cx+e*11,47,cx+e*18,51);x.stroke();x.lineWidth=1}});
+  P('#a4604a',()=>{x.lineWidth=1.2;x.beginPath();x.moveTo(cx-2,62);x.lineTo(cx-3.5,72);x.quadraticCurveTo(cx,75,cx+3.5,72);x.stroke()});
+  P('#9a4a44',()=>E(cx,82,7,1.8));P('#c87868',()=>E(cx,84,5.5,1.6))};
  x.fillStyle=glow?'#000':B;x.fillRect(0,0,128,128);
  switch(a.head){
  case'paint':face();P(G,()=>{R(cx-22,66,16,4);R(cx+6,66,16,4);R(cx-20,72,13,3);R(cx+7,72,13,3)});break;
@@ -118,7 +124,8 @@ function drawHead(x,s,glow){const a=s.art,G=hx(a.gl),B=hx(s.b),C=hx(s.c),cx=96,s
  }
  if(!glow)shade(x)}
 const texCache={};
-function tex(s,part,glow){const k=s.n+part+(glow?'g':'');if(texCache[k])return texCache[k];const [c,x]=canvas(256);(part==='head'?drawHead:drawBody)(x,s,glow);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return texCache[k]=t}
+const weak=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
+function tex(s,part,glow){const k=s.n+part+(glow?'g':'');if(texCache[k])return texCache[k];const [c,x]=canvas(glow||weak?256:512);(part==='head'?drawHead:drawBody)(x,s,glow);const t=new THREE.CanvasTexture(c);t.anisotropy=8;return texCache[k]=t}
 
 /* ---------- اتصال به رندر اصلی بازی ---------- */
 const oldPat=patTex,oldHead=headTex,oldMats=skinMats;
