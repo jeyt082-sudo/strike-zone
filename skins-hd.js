@@ -243,6 +243,38 @@ gunShape=function(id){oShape(id);skinGun(GSPEC[id]?id:'rifle');extras(id);reshap
 /* تغییر رنگ تفنگ روی همین متریال‌ها می‌نشیند؛ درخشش هم هم‌رنگ می‌شود */
 setInterval(()=>{for(const m of [vgun.material,vmag.material,pg.material])if(m.emissive)m.emissive.copy(m.color).multiplyScalar(.12)},400);
 gunShape(curW());
+/* ---------- 🔱 سیمرغ: گان متیک اختصاصی Strike Zone (رایگان) ---------- */
+WP.simorgh={nm:'🪶 سیمرغ (میتیک رایگان)',d:42,hd:110,r:.07,mag:45,res:225,rc:.005,sp:.003,n:1};
+ADSZ.simorgh=.45;
+GSPEC.simorgh={col:0x0f5a6e,body:[.1,.13,.58,.28,-.26,-.6],mag:[.065,.21,.1,.28,-.42,-.56,.25],parts:[],tp:{L:1,parts:[]}};
+STYLE.simorgh='engrave';
+let fmats=null;
+const glowers=[];
+function simMats(){if(fmats)return fmats;const m=(col,em,r,mt)=>{const q=new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:mt,envMap:ENV,envMapIntensity:.7,map:finish('engrave')});q.emissive.set(col);q.emissiveIntensity=em;return q};
+ fmats={gold:m(0xffc23d,.22,.2,.95),teal:m(0x12e6d2,.55,.25,.6),rose:m(0xff3d8b,.45,.3,.5),deep:m(0x123a5c,.15,.35,.8),gem:m(0x8ffff2,.95,.1,.3)};glowers.push(fmats.teal,fmats.rose,fmats.gem);return fmats}
+setInterval(()=>{const t=performance.now()/320;glowers.forEach((m,i)=>m.emissiveIntensity=.55+.35*Math.sin(t+i*2.1))},70);
+/* پر: شکل دو‌بعدی در صفحه‌ی کناری؛ x+ یعنی رو به جلو */
+function feather(len,wid,mat){const sh=new THREE.Shape();sh.moveTo(0,0);sh.quadraticCurveTo(-len*.35,wid*1.1,-len,wid*.35);sh.lineTo(-len*.72,wid*.12);sh.lineTo(-len*.86,-wid*.18);sh.lineTo(-len*.52,-wid*.12);sh.lineTo(-len*.6,-wid*.42);sh.quadraticCurveTo(-len*.25,-wid*.55,0,0);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:.006,bevelEnabled:true,bevelSize:.003,bevelThickness:.003,bevelSegments:1});g.translate(0,0,-.003);g.rotateY(Math.PI/2);return new THREE.Mesh(g,mat)}
+/* مدل کامل سیمرغ؛ k مقیاس، (ox,oy,oz) مرکز بدنه */
+function simorghParts(parent,ox,oy,oz,k){const M=simMats(),add=(ge,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(ge,mat);o.position.set(ox+x*k,oy+y*k,oz+z*k);o.scale.setScalar(k);o.rotation.set(rx||0,ry||0,rz||0);parent.add(o);return o};
+ const fe=(len,wid,mat,x,y,z,tilt,side)=>{const o=feather(len,wid,mat);o.position.set(ox+x*k,oy+y*k,oz+z*k);o.scale.setScalar(k);o.rotation.set(tilt,side||0,0);parent.add(o)};
+ /* بال‌ها */for(const e of [-1,1]){const x=e*.062;fe(.34,.085,M.teal,x,.03,-.12,.42,e*.1);fe(.3,.07,M.rose,x*1.12,.005,-.03,.22,e*.14);fe(.26,.06,M.gold,x*1.22,-.02,.05,.04,e*.18);fe(.2,.045,M.deep,x*.95,.055,-.26,.3,e*.06);
+  /* رگه‌ی نور و سنگ */add(new THREE.BoxGeometry(.006,.012,.4),M.teal,x*.88,-.028,-.02);add(new THREE.OctahedronGeometry(.038),M.gem,x*.9,.004,.02).scale.set(.45*k,1*k,1.5*k)}
+ /* دمِ قنداق */[[.62,M.teal],[.34,M.gold],[.04,M.rose],[-.28,M.gold]].forEach((q,i)=>fe(.27-i*.02,.062,q[1],0,.01-i*.022,.27,q[0]-Math.PI+.0,Math.PI));
+ /* لوله و حلقه‌ها */add(new THREE.CylinderGeometry(.022,.028,.46,14),M.deep,0,.012,-.52,Math.PI/2);for(const e of [-1,1])add(new THREE.CylinderGeometry(.007,.007,.44,8),M.gold,e*.034,.012,-.5,Math.PI/2);
+ for(const [z,r,mt] of [[-.38,.052,M.rose],[-.5,.045,M.teal],[-.62,.039,M.gold]])add(new THREE.TorusGeometry(r,.0065,8,24),mt,0,.012,z);
+ /* سرِ مرغ روی دهانه */add(new THREE.SphereGeometry(.052,18,14),M.gold,0,.018,-.77).scale.set(.8*k,.95*k,1.25*k);
+ add(new THREE.ConeGeometry(.027,.12,10),M.gold,0,.026,-.88,-Math.PI/2);add(new THREE.ConeGeometry(.018,.075,10),M.deep,0,-.008,-.855,-Math.PI/2+.22);
+ for(const e of [-1,1])add(new THREE.SphereGeometry(.011,10,8),M.gem,e*.038,.036,-.8);
+ fe(.17,.036,M.rose,0,.062,-.76,.55);fe(.14,.03,M.teal,0,.058,-.73,.32);fe(.11,.025,M.gold,0,.05,-.7,.1);
+ /* خشاب */add(new THREE.BoxGeometry(.07,.016,.11),M.teal,0,-.2,.04,.25);add(new THREE.BoxGeometry(.072,.014,.105),M.gold,0,-.13,.035,.25)}
+window.szkSimorgh=simorghParts;
+const oShape2=gunShape;
+gunShape=function(id){oShape2(id);if(id!=='simorgh')return;simorghParts(VX,.28,-.26,-.6,1);simorghParts(PX,0,.02,.05,.72);
+ let c='';try{c=GCV}catch(e){}if(!c){vgun.material.color.setHex(0x0f5a6e);pg.material.color.setHex(0x0f5a6e)}};
+try{if(localStorage.getItem('sz_w')==='simorgh')setW('simorgh')}catch(e){}
+
 window.szkGunMat=(m)=>weaponMat(m.color.getHex(),'engrave',.22,.85);
 
 /* چاقوی میتیک: تیغه‌ی طلاییِ حکاکی‌شده */
