@@ -273,40 +273,37 @@ window.szkSimorgh=simorghParts;
 const oShape2=gunShape;
 gunShape=function(id){oShape2(id);if(id!=='simorgh')return;simorghParts(VX,.28,-.26,-.6,1);simorghParts(PX,0,.02,.05,.72);
  let c='';try{c=GCV}catch(e){}if(!c){vgun.material.color.setHex(0x0f5a6e);pg.material.color.setHex(0x0f5a6e)}};
-/* شفق: تفنگِ میتیکِ بلوری — تیغه‌های یخ، روبانِ نورِ قطبی، دهانه‌ی هلالی */
-let amats=null;const aGlow=[],aSpin=[];
-function auMats(){if(amats)return amats;const m=(col,em,r,mt,op,ei)=>{const q=new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:mt,envMap:ENV,envMapIntensity:ei||.8,flatShading:true});q.emissive.set(col);q.emissiveIntensity=em;if(op){q.transparent=true;q.opacity=op}return q};
- amats={navy:m(0x18245c,.18,.3,.85,0,1.2),silver:m(0x8fa6d8,.04,.22,1,0,.8),ice:m(0x12b8e8,.6,.12,.3,.9,.6),green:m(0x00e676,.8,.4,.1,0,.3),violet:m(0x7a1fff,.9,.4,.1,0,.3),core:m(0x9ffcff,.9,.15,.1,0,.5)};aGlow.push(amats.green,amats.violet,amats.ice);return amats}
-setInterval(()=>{const t=performance.now()/420;aGlow.forEach((m,i)=>m.emissiveIntensity=.55+.35*Math.sin(t+i*2.1));
- for(let i=aSpin.length;i--;){const o=aSpin[i];if(!o.parent){aSpin.splice(i,1);continue}o.rotation.z=t*1.6}},50);
+/* شفق: «شیرِ سنگی» — سرِ شیرِ تخت‌جمشیدی روی دهانه، بدنه‌ی پهنِ زره‌دار */
+let amats=null;
+function auMats(){if(amats)return amats;const m=(col,em,r,mt,ei)=>{const q=new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:mt,envMap:ENV,envMapIntensity:ei||.6,flatShading:true});q.emissive.set(col);q.emissiveIntensity=em;return q};
+ amats={stone:m(0xb9a583,.08,.72,.1,.35),dark:m(0x6f5f46,.05,.8,.1,.3),lapis:m(0x17358f,.2,.35,.55,.9),bronze:m(0xa8702c,.12,.3,.9,.8),eye:m(0x2ff5e0,1,.2,.2)};return amats}
 function auroraParts(parent,ox,oy,oz,k){const M=auMats();
  const add=(ge,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(ge,mat);o.position.set(ox+x*k,oy+y*k,oz+z*k);o.scale.setScalar(k);o.rotation.set(rx||0,ry||0,rz||0);parent.add(o);return o};
- /* صفحه‌ی کناری: نقطه‌ها [جلو, بالا] */
- const plate=(pts,depth,mat,x)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1});g.translate(0,0,-depth/2);g.rotateY(Math.PI/2);return add(g,mat,x,0,0)};
- /* بدنه‌ی زره‌دار */plate([[-.3,-.02],[-.24,.075],[.02,.088],[.12,.06],[.34,.05],[.4,.015],[.3,-.05],[.1,-.075],[-.12,-.06]],.106,M.navy,0);
- /* قنداقِ توخالی */plate([[-.3,.06],[-.56,.045],[-.62,-.13],[-.55,-.14],[-.5,-.025],[-.3,-.005]],.05,M.navy,0);
- plate([[-.34,.078],[-.6,.062],[-.66,-.15],[-.62,-.145],[-.565,.038],[-.34,.052]],.058,M.silver,0);
- /* تیغه‌های بلوریِ پشتِ سلاح */[[-.2,.24,.17],[-.07,.19,.17],[.06,.145,.15],[.18,.105,.12]].forEach((q,i)=>{const z=q[0],h=q[1],w=q[2];plate([[z+.085,.07],[z-w*.35,.07+h*.6],[z-w,.07+h],[z-w*.5,.07+h*.35],[z-.06,.065]],.022,i%2?M.green:M.ice,0);plate([[z+.045,.072],[z-w*.55,.07+h*.62],[z-.02,.07]],.034,M.core,0)});
- /* محفظه‌ی زیرِ لوله */plate([[.24,-.045],[.66,-.02],[.6,-.07],[.42,-.095],[.26,-.085]],.07,M.navy,0);plate([[.28,-.062],[.56,-.045],[.44,-.072],[.3,-.074]],.078,M.violet,0);
- for(const e of [-1,1]){const x=e*.064;
-  /* لبه‌ی نقره‌ای */plate([[-.27,.06],[.02,.074],[.36,.032],[.33,.014],[.02,.048],[-.26,.038]],.008,M.silver,x);
-  /* روبانِ شفق */for(const [mat,y,ph,r] of [[M.green,.012,0,.0085],[M.violet,-.022,2.2,.0075]]){const pts=[];for(let i=0;i<=12;i++){const u=i/12;pts.push(new THREE.Vector3(e*(.004*Math.sin(u*9+ph)),y+.022*Math.sin(u*8+ph),.27-u*.66))}
-   add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,r*.75,6,false),mat,x*1.04,0,0)}
-  /* بالک‌های یخی */plate([[-.06,-.04],[-.3,-.13],[-.14,-.055],[-.24,-.075],[-.1,-.02]],.01,M.ice,x*1.15);
-  add(new THREE.OctahedronGeometry(.03),M.core,x*.95,.004,.1).scale.set(.4*k,1*k,1.6*k)}
- /* لوله */add(new THREE.CylinderGeometry(.02,.026,.36,8),M.silver,0,.008,-.56,Math.PI/2);
- for(const [z,m] of [[-.46,M.violet],[-.56,M.green],[-.66,M.violet]])add(new THREE.TorusGeometry(.04,.007,6,6),m,0,.008,z);
- /* دهانه‌ی هلالی: دو شاخِ بالا و پایین */plate([[.66,.03],[.78,.105],[.96,.09],[.84,.075],[.77,.045],[.72,.018]],.022,M.silver,0);
- plate([[.66,-.015],[.78,-.09],[.96,-.075],[.84,-.06],[.77,-.03],[.72,-.002]],.022,M.silver,0);
- plate([[.78,.092],[.99,.092],[.85,.078]],.012,M.ice,0);plate([[.78,-.077],[.99,-.077],[.85,-.063]],.012,M.ice,0);
- /* بلورِ شناور */const c=add(new THREE.OctahedronGeometry(.027),M.core,0,.008,-.84);c.scale.set(.85*k,.85*k,1.5*k);aSpin.push(c);
- /* خشابِ بلوری */add(new THREE.CylinderGeometry(.045,.012,.2,6),M.ice,0,-.17,.06,.3).scale.set(.75*k,1*k,1.2*k);
- add(new THREE.CylinderGeometry(.012,.012,.17,6),M.core,0,-.165,.058,.3);
- /* دسته */plate([[-.14,-.055],[-.07,-.06],[-.13,-.19],[-.2,-.18]],.045,M.navy,0)}
-GSPEC.aurora.col=0x18245c;GSPEC.aurora.parts=[];GSPEC.aurora.tp.parts=[];GSPEC.aurora.mag=null;
+ const plate=(pts,depth,mat,x)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:1});g.translate(0,0,-depth/2);g.rotateY(Math.PI/2);return add(g,mat,x||0,0,0)};
+ const box=(w,h,d,mat,x,y,z,rx)=>add(new THREE.BoxGeometry(w,h,d),mat,x,y,z,rx);
+ /* بدنه */plate([[-.3,-.06],[-.3,.075],[.34,.075],[.42,.045],[.42,-.07],[.1,-.08],[-.12,-.065]],.13,M.stone);
+ /* کنگره‌ها مثلِ پلکانِ تخت‌جمشید */for(let i=0;i<5;i++){const z=.22-i*.115;box(.07,.03,.08,M.stone,0,.095,z);box(.07,.026,.045,M.dark,0,.121,z)}
+ for(const e of [-1,1]){const x=e*.074;box(.012,.075,.58,M.lapis,x,0,-.05);box(.018,.012,.62,M.bronze,x,.047,-.05);box(.018,.012,.62,M.bronze,x,-.047,-.05);
+  /* گلِ دوازده‌پر */for(let n=0;n<4;n++){const z=.17-n*.145;add(new THREE.CylinderGeometry(.012,.012,.012,12),M.eye,x+e*.012,0,z,0,0,Math.PI/2);for(let j=0;j<12;j++){const a=j*Math.PI/6;add(new THREE.SphereGeometry(.008,6,5),M.bronze,x+e*.008,Math.sin(a)*.025,z+Math.cos(a)*.025)}}}
+ /* لوله */add(new THREE.CylinderGeometry(.045,.05,.16,10),M.dark,0,.005,-.48,Math.PI/2);for(const z of [-.43,-.53])add(new THREE.TorusGeometry(.052,.012,8,18),M.bronze,0,.005,z);
+ /* یال و سر در یک گروهِ بزرگ‌تر */const n0=parent.children.length;
+ /* یال */for(const [z,r,y] of [[-.57,.088,.008],[-.615,.098,.012]])for(let j=0;j<14;j++){const a=j*Math.PI/7+(z<-.6?.22:0);add(new THREE.TorusGeometry(.022,.01,6,10,Math.PI*1.5),j%2?M.stone:M.dark,Math.cos(a)*r,y+Math.sin(a)*r,z,0,0,a)}
+ /* سرِ شیر */add(new THREE.DodecahedronGeometry(.085),M.stone,0,.015,-.665).scale.set(1*k,1*k,1.05*k);
+ box(.11,.028,.075,M.stone,0,.074,-.715,.22);box(.038,.04,.11,M.stone,0,.042,-.765,.12);box(.052,.026,.03,M.dark,0,.038,-.822);
+ box(.096,.036,.1,M.stone,0,.008,-.765);box(.074,.024,.11,M.dark,0,-.07,-.745,-.22);
+ box(.05,.012,.08,M.lapis,0,-.038,-.755,-.1);
+ for(const e of [-1,1]){add(new THREE.SphereGeometry(.015,10,8),M.eye,e*.045,.05,-.74);box(.044,.014,.028,M.dark,e*.044,.07,-.742,.2);
+  add(new THREE.ConeGeometry(.029,.055,4),M.stone,e*.062,.105,-.645,-.25,0,-e*.35);
+  add(new THREE.ConeGeometry(.01,.042,6),M.bronze,e*.03,-.026,-.805,Math.PI);add(new THREE.ConeGeometry(.008,.03,6),M.bronze,e*.027,-.048,-.79)}
+ {const g=new THREE.Group(),P0=new THREE.Vector3(ox,oy+.008*k,oz-.56*k),q=1.38;g.position.copy(P0);g.scale.setScalar(q);for(const o of parent.children.slice(n0)){o.position.sub(P0);g.add(o)}parent.add(g)}
+ /* قنداقِ پنجه‌ای */plate([[-.29,.07],[-.5,.06],[-.64,-.02],[-.65,-.15],[-.55,-.16],[-.52,-.08],[-.44,-.03],[-.29,-.04]],.085,M.stone);
+ for(const e of [-1,1]){plate([[-.33,.042],[-.5,.035],[-.6,-.035],[-.58,-.05],[-.48,.008],[-.33,.014]],.008,M.lapis,e*.052);for(let j=0;j<3;j++)add(new THREE.ConeGeometry(.012,.045,6),M.bronze,e*(.028-j*.002)*(j?1:.2),-.185,.555+j*.028,Math.PI)}
+ /* خشاب و دسته */plate([[.02,-.07],[.14,-.07],[.19,-.23],[.08,-.25]],.075,M.dark);for(const [y,z] of [[-.12,-.092],[-.19,-.115]])box(.092,.016,.115,M.bronze,0,y,z,.28);
+ plate([[-.15,-.06],[-.07,-.065],[-.13,-.2],[-.21,-.19]],.055,M.dark)}
+GSPEC.aurora.col=0xb9a583;GSPEC.aurora.parts=[];GSPEC.aurora.tp.parts=[];GSPEC.aurora.mag=null;
 const oShapeA=gunShape;
 gunShape=function(id){oShapeA(id);if(id!=='aurora')return;auroraParts(VX,.28,-.26,-.6,1);auroraParts(PX,0,.02,.05,.72);
- let c='';try{c=GCV}catch(e){}if(!c){vgun.material.color.setHex(0x18245c);pg.material.color.setHex(0x18245c)}};
+ let c='';try{c=GCV}catch(e){}if(!c){vgun.material.color.setHex(0xb9a583);pg.material.color.setHex(0xb9a583)}};
 
 /* رنگِ سیاه: کلِ قطعه‌های همه‌ی گان‌ها */
 const BLACK='#0b0b0d';let kmats=null;
