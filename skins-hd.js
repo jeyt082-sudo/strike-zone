@@ -320,6 +320,13 @@ gunColor=function(h){oColor(h);try{gunShape(curW())}catch(e){}};
 try{gunShape(curW())}catch(e){}
 try{if(localStorage.getItem('sz_w')==='simorgh')setW('simorgh')}catch(e){}
 
+/* افکتِ شلیکِ شفق: برقِ دهانه و ردِ گلوله‌ی فیروزه‌ای */
+{const fm=new THREE.MeshBasicMaterial({color:0x2ff5e0,transparent:true,opacity:.85,depthWrite:false,depthTest:false,toneMapped:false}),
+ flash=new THREE.Group();[[.08,.08,.26],[.3,.03,.03],[.03,.3,.03]].forEach(q=>{const o=new THREE.Mesh(new THREE.OctahedronGeometry(1),fm);o.scale.set(q[0],q[1],q[2]);o.raycast=()=>{};o.renderOrder=20;flash.add(o)});
+ flash.position.set(.28,-.24,-1.66);flash.visible=false;vgun.parent.add(flash);let ft=0;
+ const oShoot=shoot;shoot=function(){const n=tracers.length;oShoot();if(curW()!=='aurora')return;
+  for(const t of tracers.slice(n))t[0].material.color.setHex(0x2ff5e0);
+  flash.rotation.z=Math.random()*3;flash.visible=true;clearTimeout(ft);ft=setTimeout(()=>flash.visible=false,60)}}
 window.szkGunMat=(m)=>weaponMat(m.color.getHex(),'engrave',.22,.85);
 
 /* چاقوی میتیک: تیغه‌ی طلاییِ حکاکی‌شده */
