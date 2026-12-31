@@ -273,6 +273,54 @@ window.szkSimorgh=simorghParts;
 const oShape2=gunShape;
 gunShape=function(id){oShape2(id);if(id!=='simorgh')return;simorghParts(VX,.28,-.26,-.6,1);simorghParts(PX,0,.02,.05,.72);
  let c='';try{c=GCV}catch(e){}if(!c){vgun.material.color.setHex(0x0f5a6e);pg.material.color.setHex(0x0f5a6e)}};
+/* شفق: تفنگِ میتیکِ بلوری — تیغه‌های یخ، روبانِ نورِ قطبی، دهانه‌ی هلالی */
+let amats=null;const aGlow=[],aSpin=[];
+function auMats(){if(amats)return amats;const m=(col,em,r,mt,op,ei)=>{const q=new THREE.MeshStandardMaterial({color:col,roughness:r,metalness:mt,envMap:ENV,envMapIntensity:ei||.8,flatShading:true});q.emissive.set(col);q.emissiveIntensity=em;if(op){q.transparent=true;q.opacity=op}return q};
+ amats={navy:m(0x18245c,.18,.3,.85,0,1.2),silver:m(0x8fa6d8,.04,.22,1,0,.8),ice:m(0x12b8e8,.6,.12,.3,.9,.6),green:m(0x00e676,.8,.4,.1,0,.3),violet:m(0x7a1fff,.9,.4,.1,0,.3),core:m(0x9ffcff,.9,.15,.1,0,.5)};aGlow.push(amats.green,amats.violet,amats.ice);return amats}
+setInterval(()=>{const t=performance.now()/420;aGlow.forEach((m,i)=>m.emissiveIntensity=.55+.35*Math.sin(t+i*2.1));
+ for(let i=aSpin.length;i--;){const o=aSpin[i];if(!o.parent){aSpin.splice(i,1);continue}o.rotation.z=t*1.6}},50);
+function auroraParts(parent,ox,oy,oz,k){const M=auMats();
+ const add=(ge,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(ge,mat);o.position.set(ox+x*k,oy+y*k,oz+z*k);o.scale.setScalar(k);o.rotation.set(rx||0,ry||0,rz||0);parent.add(o);return o};
+ /* صفحه‌ی کناری: نقطه‌ها [جلو, بالا] */
+ const plate=(pts,depth,mat,x)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:1});g.translate(0,0,-depth/2);g.rotateY(Math.PI/2);return add(g,mat,x,0,0)};
+ /* بدنه‌ی زره‌دار */plate([[-.3,-.02],[-.24,.075],[.02,.088],[.12,.06],[.34,.05],[.4,.015],[.3,-.05],[.1,-.075],[-.12,-.06]],.106,M.navy,0);
+ /* قنداقِ توخالی */plate([[-.3,.06],[-.56,.045],[-.62,-.13],[-.55,-.14],[-.5,-.025],[-.3,-.005]],.05,M.navy,0);
+ plate([[-.34,.078],[-.6,.062],[-.66,-.15],[-.62,-.145],[-.565,.038],[-.34,.052]],.058,M.silver,0);
+ /* تیغه‌های بلوریِ پشتِ سلاح */[[-.2,.24,.17],[-.07,.19,.17],[.06,.145,.15],[.18,.105,.12]].forEach((q,i)=>{const z=q[0],h=q[1],w=q[2];plate([[z+.085,.07],[z-w*.35,.07+h*.6],[z-w,.07+h],[z-w*.5,.07+h*.35],[z-.06,.065]],.022,i%2?M.green:M.ice,0);plate([[z+.045,.072],[z-w*.55,.07+h*.62],[z-.02,.07]],.034,M.core,0)});
+ /* محفظه‌ی زیرِ لوله */plate([[.24,-.045],[.66,-.02],[.6,-.07],[.42,-.095],[.26,-.085]],.07,M.navy,0);plate([[.28,-.062],[.56,-.045],[.44,-.072],[.3,-.074]],.078,M.violet,0);
+ for(const e of [-1,1]){const x=e*.064;
+  /* لبه‌ی نقره‌ای */plate([[-.27,.06],[.02,.074],[.36,.032],[.33,.014],[.02,.048],[-.26,.038]],.008,M.silver,x);
+  /* روبانِ شفق */for(const [mat,y,ph,r] of [[M.green,.012,0,.0085],[M.violet,-.022,2.2,.0075]]){const pts=[];for(let i=0;i<=12;i++){const u=i/12;pts.push(new THREE.Vector3(e*(.004*Math.sin(u*9+ph)),y+.022*Math.sin(u*8+ph),.27-u*.66))}
+   add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,r*.75,6,false),mat,x*1.04,0,0)}
+  /* بالک‌های یخی */plate([[-.06,-.04],[-.3,-.13],[-.14,-.055],[-.24,-.075],[-.1,-.02]],.01,M.ice,x*1.15);
+  add(new THREE.OctahedronGeometry(.03),M.core,x*.95,.004,.1).scale.set(.4*k,1*k,1.6*k)}
+ /* لوله */add(new THREE.CylinderGeometry(.02,.026,.36,8),M.silver,0,.008,-.56,Math.PI/2);
+ for(const [z,m] of [[-.46,M.violet],[-.56,M.green],[-.66,M.violet]])add(new THREE.TorusGeometry(.04,.007,6,6),m,0,.008,z);
+ /* دهانه‌ی هلالی: دو شاخِ بالا و پایین */plate([[.66,.03],[.78,.105],[.96,.09],[.84,.075],[.77,.045],[.72,.018]],.022,M.silver,0);
+ plate([[.66,-.015],[.78,-.09],[.96,-.075],[.84,-.06],[.77,-.03],[.72,-.002]],.022,M.silver,0);
+ plate([[.78,.092],[.99,.092],[.85,.078]],.012,M.ice,0);plate([[.78,-.077],[.99,-.077],[.85,-.063]],.012,M.ice,0);
+ /* بلورِ شناور */const c=add(new THREE.OctahedronGeometry(.027),M.core,0,.008,-.84);c.scale.set(.85*k,.85*k,1.5*k);aSpin.push(c);
+ /* خشابِ بلوری */add(new THREE.CylinderGeometry(.045,.012,.2,6),M.ice,0,-.17,.06,.3).scale.set(.75*k,1*k,1.2*k);
+ add(new THREE.CylinderGeometry(.012,.012,.17,6),M.core,0,-.165,.058,.3);
+ /* دسته */plate([[-.14,-.055],[-.07,-.06],[-.13,-.19],[-.2,-.18]],.045,M.navy,0)}
+GSPEC.aurora.col=0x18245c;GSPEC.aurora.parts=[];GSPEC.aurora.tp.parts=[];GSPEC.aurora.mag=null;
+const oShapeA=gunShape;
+gunShape=function(id){oShapeA(id);if(id!=='aurora')return;auroraParts(VX,.28,-.26,-.6,1);auroraParts(PX,0,.02,.05,.72);
+ let c='';try{c=GCV}catch(e){}if(!c){vgun.material.color.setHex(0x18245c);pg.material.color.setHex(0x18245c)}};
+
+/* رنگِ سیاه: کلِ قطعه‌های همه‌ی گان‌ها */
+const BLACK='#0b0b0d';let kmats=null;
+function blackOn(){try{return GCV.toLowerCase()===BLACK}catch(e){return false}}
+function szkBlack(root){if(!kmats){const m=(c,r)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.6,envMap:ENV,envMapIntensity:.85,map:finish('tactical')});kmats=[m(0x141519,.36),m(0x3a3d45,.26)]}
+ const on=blackOn();root.traverse(o=>{if(!o.isMesh||o===vgun||o===vmag||o===pg)return;const u=o.userData;
+  if(on){if(!u.base){u.base=o.material;const a=Array.isArray(o.material)?o.material[0]:o.material,h=a.color?a.color.getHSL({}).l:0;o.material=kmats[h>.42?1:0]}}
+  else if(u.base){o.material=u.base;delete u.base}})}
+window.szkBlack=szkBlack;
+const oShapeK=gunShape;
+gunShape=function(id){oShapeK(id);for(const r of [vgun,vmag,VX,pg])szkBlack(r)};
+const oColor=gunColor;
+gunColor=function(h){oColor(h);try{gunShape(curW())}catch(e){}};
+try{gunShape(curW())}catch(e){}
 try{if(localStorage.getItem('sz_w')==='simorgh')setW('simorgh')}catch(e){}
 
 window.szkGunMat=(m)=>weaponMat(m.color.getHex(),'engrave',.22,.85);
