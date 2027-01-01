@@ -30,7 +30,9 @@ const open=mk('button','display:block;margin:6px auto;font-size:15px;font-weight
 {const at=document.getElementById('lob');at.parentNode.insertBefore(open,at)}
 let admin=false,msg='';
 const say=t=>{msg=t;const m=document.getElementById('szmsg');if(m)m.textContent=t};
-const fail=e=>say(e instanceof TypeError?'به سرور وصل نشد (اینترنت یا فیلتر). VPN رو امتحان کن.':'خطا: '+e.message);
+const ERR=[[/not confirmed/i,'ایمیلِ این حساب هنوز تأیید نشده.'],[/invalid login/i,'ایمیل یا رمز اشتباهه. اگه حساب نداری «ساخت حساب» را بزن.'],[/already registered/i,'این حساب قبلاً ساخته شده؛ «ورود» را بزن.'],[/security purposes|rate limit/i,'چند دقیقه صبر کن و دوباره امتحان کن.']];
+const fail=e=>{const m=ERR.find(x=>x[0].test(e.message));if(m)return say(m[1]);fail0(e)};
+const fail0=e=>say(e instanceof TypeError?'به سرور وصل نشد (اینترنت یا فیلتر). VPN رو امتحان کن.':'خطا: '+e.message);
 const btn=(txt,bg,fn,par)=>{const b=mk('button',BTN+bg,txt,par||card);b.onclick=async()=>{b.disabled=true;say('...');try{await fn()}catch(e){fail(e)}b.disabled=false};return b};
 function setBan(b){s('sz_ban',b?'1':null);ban.style.display=b?'flex':'none';if(b){try{document.exitPointerLock()}catch(e){}}}
 if(g('sz_ban'))setBan(true);
